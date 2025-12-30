@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Internship Tracker | Progress Overview</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        /* =====================
+            GLOBAL THEME & VARIABLES
+        ===================== */
+        :root {
+            --primary-purple: #68568a;
+            --dark-purple: #4e4376;
+            --soft-purple: #f3f0ff;
+            --bg-light: #f8f9fc;
+            --sidebar-width: 250px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: var(--bg-light);
+            color: #333;
+            overflow-x: hidden;
+        }
+
+        #wrapper { display: flex; min-height: 100vh; }
+
+        /* =====================
+            SIDEBAR STYLING
+        ===================== */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: linear-gradient(180deg, var(--primary-purple) 10%, var(--dark-purple) 100%);
+            color: white;
+            transition: var(--transition);
+            position: fixed;
+            height: 100vh;
+            z-index: 1000;
+        }
+
+        .sidebar.collapsed {
+            width: 0;
+            overflow: hidden;
+        }
+
+        .sidebar-brand {
+            display: block;
+            text-align: center;
+            padding: 1.5rem 1rem;
+            font-weight: 800;
+            font-size: 1.2rem;
+            color: white;
+            text-decoration: none;
+            letter-spacing: 1px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 1rem;
+        }
+
+        .nav-item { list-style: none; padding: 0 15px; }
+
+        .nav-link {
+            padding: 12px 15px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            border-radius: 10px;
+            margin-bottom: 8px;
+            transition: var(--transition);
+        }
+
+        .nav-link:hover,
+        .nav-item.active .nav-link {
+            color: white;
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateX(5px);
+        }
+
+        /* =====================
+            CONTENT & TOPBAR (REVISED TO MATCH IMAGE)
+        ===================== */
+        #content-wrapper {
+            flex: 1;
+            margin-left: var(--sidebar-width);
+            display: flex;
+            flex-direction: column;
+            transition: var(--transition);
+            padding: 25px;
+        }
+
+        #content-wrapper.full-width { margin-left: 0; }
+
+        .topbar {
+            background: #fff;
+            padding: 15px 30px;
+            border-radius: 20px; /* Floating effect as per image */
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+        }
+
+        .btn-toggle {
+            background: #f0efff;
+            border: none;
+            color: var(--primary-purple);
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-toggle:hover {
+            background: var(--primary-purple);
+            color: white;
+        }
+
+        .top-nav { display: flex; gap: 25px; }
+        .top-nav a {
+            text-decoration: none;
+            color: #666;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: var(--transition);
+        }
+        .top-nav a:hover { color: var(--primary-purple); }
+
+        /* Profile & Logout styling to match image */
+        .profile-section { display: flex; align-items: center; gap: 15px; }
+        
+        .user-meta { text-align: right; line-height: 1.3; }
+        .user-name { font-weight: 800; font-size: 1rem; color: #2d2d2d; display: block; }
+        .user-role { font-size: 0.85rem; color: #999; }
+
+        .profile-img {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            object-fit: cover;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+
+        .logout-btn {
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            color: #333;
+            padding: 8px 18px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: var(--transition);
+            text-decoration: none;
+        }
+
+        .logout-btn:hover {
+            background: #fff5f5;
+            border-color: #feb2b2;
+            color: #c53030;
+        }
+
+        /* =====================
+            CARDS & CHARTS
+        ===================== */
+        .card {
+            border: none;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.03);
+            margin-bottom: 25px;
+        }
+
+        .card-header {
+            background: transparent;
+            border-bottom: 1px solid #f8f9fc;
+            padding: 20px 25px;
+            font-weight: 700;
+            color: var(--primary-purple);
+        }
+
+        .chart-container {
+            position: relative;
+            height: 280px;
+            width: 100%;
+        }
+
+        .progress { height: 12px; border-radius: 10px; background-color: #eaecf4; }
+
+        footer {
+            text-align: center;
+            padding: 2rem 0;
+            color: #aaa;
+            font-size: 0.85rem;
+            margin-top: auto;
+        }
+
+        @media (max-width: 992px) {
+            .top-nav { display: none; }
+            .sidebar { left: -250px; }
+            .sidebar.active { left: 0; }
+            #content-wrapper { margin-left: 0 !important; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="wrapper">
+    <nav class="sidebar" id="sidebar">
+        <a class="sidebar-brand" href="#">INTERNSHIP TRACKER</a>
+        <div class="nav-item">
+            <a class="nav-link" href="dashboard.html"><i class="fas fa-home"></i> Dashboard</a>
+        </div>
+        <div class="nav-item">
+            <a class="nav-link" href="company.html"><i class="fas fa-building"></i> About Company</a>
+        </div>
+        <div class="nav-item">
+            <a class="nav-link" href="logbook.html"><i class="fas fa-book"></i> Logbook</a>
+        </div>
+        <div class="nav-item active">
+            <a class="nav-link" href="charts.html"><i class="fas fa-chart-bar"></i> Progress Overview</a>
+        </div>
+    </nav>
+
+    <div id="content-wrapper">
+        <div class="topbar">
+            <button class="btn-toggle" onclick="toggleSidebar()">
+                <i class="fas fa-bars"></i>
+            </button>
+            
+            <nav class="top-nav">
+                <a href="dashboard.html">Dashboard</a>
+                <a href="company.html">About Company</a>
+                <a href="logbook.html">Logbook</a>
+                <a href="charts.html">Progress Overview</a>
+            </nav>
+
+            <div class="profile-section">
+                <div class="user-meta d-none d-md-block">
+                    <span class="user-name">Syanizzayu Iqhlas</span>
+                    <span class="user-role">Intern Student</span>
+                </div>
+                           <img src="img/mygambar.jpeg" class="profile-img" alt="Profile">
+            
+                <a href="#" class="logout-btn" onclick="logoutSession()">
+                    Logout <i class="fas fa-sign-out-alt"></i>
+                </a>
+            </div>
+        </div>
+
+        <div class="container-fluid">
+            <div class="row g-4">
+                <div class="col-lg-7">
+                    <div class="card">
+                        <div class="card-header">Weekly Log Progress</div>
+                        <div class="card-body">
+                            <div class="chart-container">
+                                <canvas id="myAreaChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-5">
+                    <div class="card">
+                        <div class="card-header">Log Status Distribution</div>
+                        <div class="card-body">
+                            <div class="chart-container">
+                                <canvas id="myPieChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header">Internship Activities Progress</div>
+                        <div class="card-body px-4 py-4">
+                            <h5 class="small fw-bold">Weekly Report <span class="float-end">20%</span></h5>
+                            <div class="progress mb-4">
+                                <div class="progress-bar bg-danger" role="progressbar" style="width: 20%"></div>
+                            </div>
+
+                            <h5 class="small fw-bold">Supervisor Review <span class="float-end">40%</span></h5>
+                            <div class="progress mb-4">
+                                <div class="progress-bar bg-warning" role="progressbar" style="width: 40%"></div>
+                            </div>
+
+                            <h5 class="small fw-bold">Final Report <span class="float-end">60%</span></h5>
+                            <div class="progress">
+                                <div class="progress-bar bg-info" role="progressbar" style="width: 60%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <span>© 2025 Syanizzayu | Internship Tracker</span>
+        </footer>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+    function toggleSidebar() {
+        const sidebar = document.getElementById('sidebar');
+        const content = document.getElementById('content-wrapper');
+        if (window.innerWidth > 992) {
+            sidebar.classList.toggle('collapsed');
+            content.classList.toggle('full-width');
+        } else {
+            sidebar.classList.toggle('active');
+        }
+    }
+
+    function logoutSession() {
+        if(confirm("Adakah anda pasti untuk log keluar?")) {
+            window.location.href = "index.html";
+        }
+    }
+
+    // --- Chart Configurations ---
+    const commonOptions = {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 12 } } }
+        }
+    };
+
+    // Area Chart
+    new Chart(document.getElementById('myAreaChart').getContext('2d'), {
+        type: 'line',
+        data: {
+            labels: ["Week 1","Week 2","Week 3","Week 4","Week 5","Week 6"],
+            datasets: [{
+                label: "Logs Submitted",
+                data: [4,5,5,5,3,5],
+                fill: true,
+                backgroundColor: 'rgba(104,86,138,0.1)',
+                borderColor: '#68568a',
+                tension: 0.3,
+                pointRadius: 4,
+                pointBackgroundColor: '#68568a'
+            }]
+        },
+        options: commonOptions
+    });
+
+    // Pie Chart
+    new Chart(document.getElementById('myPieChart').getContext('2d'), {
+        type: 'doughnut',
+        data: {
+            labels: ["Approved","Pending","Submitted"],
+            datasets: [{
+                data: [30, 20, 50],
+                backgroundColor: ['#1cc88a','#36b9cc','#68568a'],
+                hoverOffset: 4
+            }]
+        },
+        options: { ...commonOptions, cutout: '70%' }
+    });
+</script>
+</body>
+</html>

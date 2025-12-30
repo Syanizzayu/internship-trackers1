@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Internship Tracker | Dashboard</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        /* =====================
+            GLOBAL THEME (Identikal dengan Logbook)
+        ===================== */
+        :root {
+            --primary-purple: #68568a;
+            --dark-purple: #4e4376;
+            --soft-purple: #f3f0ff;
+            --bg-light: #f8f9fc;
+            --sidebar-width: 250px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: var(--bg-light);
+            color: #333;
+            overflow-x: hidden;
+        }
+
+        #wrapper { display: flex; min-height: 100vh; }
+
+        /* =====================
+            SIDEBAR STYLING
+        ===================== */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: linear-gradient(180deg, var(--primary-purple) 10%, var(--dark-purple) 100%);
+            color: white;
+            transition: var(--transition);
+            position: fixed;
+            height: 100vh;
+            z-index: 1000;
+        }
+
+        .sidebar.collapsed { width: 0; overflow: hidden; }
+
+        .sidebar-brand {
+            display: block; text-align: center; padding: 1.5rem 1rem;
+            font-weight: 800; font-size: 1.2rem; color: white;
+            text-decoration: none; letter-spacing: 1px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1); margin-bottom: 1rem;
+        }
+
+        .nav-item { list-style: none; padding: 0 15px; }
+        .nav-link {
+            padding: 12px 15px; display: flex; align-items: center; gap: 12px;
+            color: rgba(255, 255, 255, 0.8); text-decoration: none;
+            border-radius: 10px; margin-bottom: 8px; transition: var(--transition);
+        }
+        .nav-link:hover, .nav-item.active .nav-link {
+            color: white; background: rgba(255, 255, 255, 0.2); transform: translateX(5px);
+        }
+
+        /* =====================
+            CONTENT & TOPBAR
+        ===================== */
+        #content-wrapper {
+            flex: 1;
+            margin-left: var(--sidebar-width);
+            display: flex; flex-direction: column;
+            transition: var(--transition); padding: 25px;
+        }
+
+        #content-wrapper.full-width { margin-left: 0; }
+
+        .topbar {
+            background: #fff; padding: 15px 30px; border-radius: 20px;
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 30px; box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+        }
+
+        .top-nav { display: flex; gap: 25px; }
+        .top-nav a { text-decoration: none; color: #666; font-weight: 600; font-size: 0.95rem; transition: var(--transition); }
+        .top-nav a:hover { color: var(--primary-purple); }
+
+        .btn-toggle {
+            background: #f0efff; border: none; color: var(--primary-purple);
+            width: 42px; height: 42px; border-radius: 12px; cursor: pointer;
+            display: flex; align-items: center; justify-content: center; transition: var(--transition);
+        }
+
+        .profile-section { display: flex; align-items: center; gap: 15px; }
+        .profile-img { width: 45px; height: 45px; border-radius: 50%; object-fit: cover; }
+
+        .logout-btn {
+            background: #fff; border: 1px solid #e2e8f0; color: #333;
+            padding: 8px 18px; border-radius: 12px; cursor: pointer;
+            font-size: 0.9rem; font-weight: 700; display: flex; align-items: center; gap: 10px;
+        }
+
+        /* =====================
+            ASAL CSS STAT-CARD
+        ===================== */
+        .cards { 
+            display: grid; 
+            grid-template-columns: repeat(4, 1fr); 
+            gap: 20px; 
+            margin-bottom: 30px; 
+        }
+
+        .card-stat {
+            background: #fff;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 5px solid var(--primary-purple);
+            transition: var(--transition);
+        }
+        
+        .card-stat:hover { transform: translateY(-5px); }
+        .card-stat h2 { margin: 0; font-weight: 800; color: #333; }
+        .card-stat small { color: #888; font-weight: 700; text-transform: uppercase; }
+        .card-stat i { font-size: 2rem; opacity: 0.1; }
+
+        /* CONTENT BOXES */
+        .internship-card {
+            background: #fff; border-radius: 20px; padding: 30px;
+            margin-bottom: 30px; box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+        }
+
+        .profile-img-large { width: 110px; height: 110px; border-radius: 50%; object-fit: cover; border: 4px solid var(--soft-purple); }
+
+        .box { background: #fff; padding: 25px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); height: 100%; }
+
+        .btn-quick-log {
+            display: block; text-align: center; background: var(--primary-purple);
+            color: white; text-decoration: none; padding: 12px;
+            border-radius: 10px; margin: 15px 0; font-weight: 700;
+        }
+
+        footer { text-align: center; padding: 2rem 0; color: #aaa; font-size: 0.85rem; margin-top: auto; }
+
+        @media (max-width: 1200px) { .cards { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 992px) {
+            .top-nav { display: none; }
+            .sidebar { left: -250px; }
+            .sidebar.active { left: 0; }
+            #content-wrapper { margin-left: 0 !important; }
+            .cards { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="wrapper">
+    <nav class="sidebar" id="sidebar">
+        <a class="sidebar-brand" href="#">INTERNSHIP TRACKER</a>
+        <div class="nav-item active">
+            <a class="nav-link" href="dashboard.html"><i class="fas fa-home"></i> Dashboard</a>
+        </div>
+        <div class="nav-item">
+            <a class="nav-link" href="company.html"><i class="fas fa-building"></i> About Company</a>
+        </div>
+        <div class="nav-item">
+            <a class="nav-link" href="logbook.html"><i class="fas fa-book"></i> Logbook</a>
+        </div>
+        <div class="nav-item">
+            <a class="nav-link" href="charts.html"><i class="fas fa-chart-bar"></i> Progress Overview</a>
+        </div>
+    </nav>
+
+    <div id="content-wrapper">
+        <div class="topbar">
+            <button class="btn-toggle" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+            <nav class="top-nav">
+                <a href="dashboard.html">Dashboard</a>
+                <a href="company.html">About Company</a>
+                <a href="logbook.html">Logbook</a>
+                <a href="charts.html">Progress Overview</a>
+            </nav>
+            <div class="profile-section">
+                <div class="user-meta d-none d-md-block">
+                    <span class="user-name fw-bold">Syanizzayu Iqhlas</span><br>
+                    <small class="user-role text-muted">Intern Student</small>
+                </div>
+                <img src="img/mygambar.jpeg" class="profile-img">
+                <button class="logout-btn" onclick="logoutSession()">Logout <i class="fas fa-sign-out-alt"></i></button>
+            </div>
+        </div>
+
+        <div class="cards">
+            <div class="card-stat" style="border-left-color: #4e73df;">
+                <div><small>Total Logs</small><h2>18</h2></div>
+                <i class="fas fa-file-alt"></i>
+            </div>
+            <div class="card-stat" style="border-left-color: #1cc88a;">
+                <div><small>Approved</small><h2>12</h2></div>
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <div class="card-stat" style="border-left-color: #f6c23e;">
+                <div><small>Pending</small><h2>06</h2></div>
+                <i class="fas fa-hourglass-half"></i>
+            </div>
+            <div class="card-stat" style="border-left-color: var(--primary-purple);">
+                <div><small>Completion</small><h2>50%</h2></div>
+                <i class="fas fa-rocket"></i>
+            </div>
+        </div>
+
+        <div class="internship-card">
+            <h4 style="color: var(--primary-purple); font-weight: 800;" class="mb-4">Internship Profile</h4>
+            <div class="row align-items-center">
+                <div class="col-md-auto text-center">
+                    <img src="img/mygambar.jpeg" class="profile-img-large mb-3 mb-md-0">
+                </div>
+                <div class="col-md ms-md-4">
+                    <table class="table table-borderless mb-0">
+                        <tr><th class="text-muted" width="150">Name</th><td class="fw-bold">: Norsyanizzayu Iqhlas Ahmad Sahfiee</td></tr>
+                        <tr><th class="text-muted">Course</th><td class="fw-bold">: Bachelor of Info. Management System (Hons)</td></tr>
+                        <tr><th class="text-muted">Intern Period</th><td class="fw-bold">: 22 Dec 2025 – 23 March 2026</td></tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="box">
+                    <h5 class="fw-bold mb-4"><i class="fas fa-chart-line me-2"></i>Log Submission Analysis</h5>
+                    <div style="height: 300px;"><canvas id="logChart"></canvas></div>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="box" style="border: 1px dashed var(--primary-purple); background: #fdfbff;">
+                    <h5 class="fw-bold mb-4" style="color: #e67e22;"><i class="fas fa-bell me-2"></i>Task Reminders</h5>
+                    <div class="p-3 bg-white rounded-3 mb-3 shadow-sm" style="border-left: 4px solid #f6c23e;">
+                        <small class="text-muted">Pending</small><br>
+                        <strong>Week 6 Log Submission</strong>
+                    </div>
+                    <a href="logbook.html" class="btn-quick-log"><i class="fas fa-plus-circle me-2"></i>Update New Log Now</a>
+                </div>
+            </div>
+        </div>
+
+        <footer>© 2025 Syanizzayu | Internship Tracker</footer>
+    </div>
+</div>
+
+<script>
+    function toggleSidebar() {
+        const sidebar = document.getElementById('sidebar');
+        const content = document.getElementById('content-wrapper');
+        if (window.innerWidth > 992) {
+            sidebar.classList.toggle('collapsed');
+            content.classList.toggle('full-width');
+        } else {
+            sidebar.classList.toggle('active');
+        }
+    }
+
+    const ctx = document.getElementById('logChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: ['Approved', 'Pending', 'Rejected'],
+            datasets: [{
+                data: [12, 6, 2],
+                backgroundColor: ['#1cc88a','#f6c23e','#e74a3b'],
+                borderRadius: 8, barThickness: 50
+            }]
+        },
+        options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true }, x: { grid: { display: false } } }
+        }
+    });
+
+    function logoutSession() {
+        if(confirm("Adakah anda pasti?")) window.location.href = "index.html";
+    }
+</script>
+</body>
+</html>

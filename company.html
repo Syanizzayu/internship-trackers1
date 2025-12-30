@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Internship Tracker | About Company</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+
+    <style>
+        /* =====================
+            GLOBAL THEME (Sama dengan Logbook)
+        ===================== */
+        :root {
+            --primary-purple: #68568a;
+            --dark-purple: #4e4376;
+            --soft-purple: #f3f0ff;
+            --bg-light: #f8f9fc;
+            --sidebar-width: 250px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: var(--bg-light);
+            color: #333;
+            overflow-x: hidden;
+        }
+
+        #wrapper { display: flex; min-height: 100vh; }
+
+        /* =====================
+            SIDEBAR (Sama dengan Logbook)
+        ===================== */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: linear-gradient(180deg, var(--primary-purple) 10%, var(--dark-purple) 100%);
+            color: white;
+            transition: var(--transition);
+            position: fixed;
+            height: 100vh;
+            z-index: 1000;
+        }
+
+        .sidebar.collapsed { width: 0; overflow: hidden; }
+
+        .sidebar-brand {
+            display: block; text-align: center; padding: 1.5rem 1rem;
+            font-weight: 800; font-size: 1.2rem; color: white;
+            text-decoration: none; letter-spacing: 1px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1); margin-bottom: 1rem;
+        }
+
+        .nav-item { list-style: none; padding: 0 15px; }
+        .nav-link {
+            padding: 12px 15px; display: flex; align-items: center; gap: 12px;
+            color: rgba(255, 255, 255, 0.8); text-decoration: none;
+            border-radius: 10px; margin-bottom: 8px; transition: var(--transition);
+        }
+        .nav-link:hover, .nav-item.active .nav-link {
+            color: white; background: rgba(255, 255, 255, 0.2); transform: translateX(5px);
+        }
+
+        /* =====================
+            CONTENT & TOPBAR (Sama dengan Logbook)
+        ===================== */
+        #content-wrapper {
+            flex: 1;
+            margin-left: var(--sidebar-width);
+            display: flex; flex-direction: column;
+            transition: var(--transition); padding: 25px;
+        }
+
+        #content-wrapper.full-width { margin-left: 0; }
+
+        .topbar {
+            background: #fff; padding: 15px 30px; border-radius: 20px;
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 30px; box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+        }
+
+        .btn-toggle {
+            background: #f0efff; border: none; color: var(--primary-purple);
+            width: 42px; height: 42px; border-radius: 12px; cursor: pointer;
+            display: flex; align-items: center; justify-content: center; transition: var(--transition);
+        }
+
+        .top-nav-wrapper { flex: 1; display: flex; justify-content: center; }
+        .top-nav { display: flex; gap: 25px; }
+        .top-nav a { 
+            text-decoration: none; color: #666; font-weight: 600; 
+            font-size: 0.95rem; transition: var(--transition); 
+        }
+        .top-nav a:hover { color: var(--primary-purple); }
+
+        .profile-section { display: flex; align-items: center; gap: 15px; }
+        .user-meta { text-align: right; }
+        .profile-img { width: 45px; height: 45px; border-radius: 50%; object-fit: cover; }
+
+        .logout-btn {
+            background: #fff; border: 1px solid #e2e8f0; color: #333;
+            padding: 8px 18px; border-radius: 12px; cursor: pointer;
+            font-size: 0.9rem; font-weight: 700; display: flex; align-items: center; gap: 10px;
+        }
+
+        /* =====================
+            COMPANY CARD STYLING
+        ===================== */
+        .card-company {
+            border: none; border-radius: 20px; background: #fff;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.05); overflow: hidden;
+        }
+        .card-header-custom {
+            background: var(--soft-purple); padding: 30px; text-align: center;
+            border-bottom: 1px solid rgba(111, 66, 193, 0.1);
+        }
+        .card-header-custom i { font-size: 3rem; color: var(--primary-purple); margin-bottom: 15px; }
+
+        .table-company { margin-bottom: 0; }
+        .table-company th {
+            width: 35%; background: #fafaff; color: var(--primary-purple);
+            font-weight: 700; text-transform: uppercase; font-size: 0.75rem;
+            padding: 20px 30px !important; border-bottom: 1px solid #f1f1f1 !important;
+        }
+        .table-company td {
+            padding: 20px 30px !important; font-weight: 600; color: #444;
+            border-bottom: 1px solid #f1f1f1 !important;
+        }
+        .table-company tr:hover td { background-color: #fcfaff; color: var(--primary-purple); }
+
+        footer { text-align: center; padding: 2rem 0; color: #aaa; font-size: 0.85rem; margin-top: auto; }
+
+        @media (max-width: 992px) {
+            .top-nav-wrapper { display: none; }
+            .sidebar { left: -250px; }
+            .sidebar.active { left: 0; }
+            #content-wrapper { margin-left: 0 !important; }
+        }
+    </style>
+</head>
+
+<body>
+<div id="wrapper">
+
+    <nav class="sidebar" id="sidebar">
+        <a class="sidebar-brand" href="#">INTERNSHIP TRACKER</a>
+        <div class="nav-item">
+            <a class="nav-link" href="dashboard.html"><i class="fas fa-home"></i> Dashboard</a>
+        </div>
+        <div class="nav-item active">
+            <a class="nav-link" href="company.html"><i class="fas fa-building"></i> About Company</a>
+        </div>
+        <div class="nav-item">
+            <a class="nav-link" href="logbook.html"><i class="fas fa-book"></i> Logbook</a>
+        </div>
+        <div class="nav-item">
+            <a class="nav-link" href="charts.html"><i class="fas fa-chart-bar"></i> Progress Overview</a>
+        </div>
+    </nav>
+
+    <div id="content-wrapper">
+
+        <div class="topbar">
+            <button class="btn-toggle" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+
+            <div class="top-nav-wrapper">
+                <div class="top-nav">
+                    <a href="dashboard.html">Dashboard</a>
+                    <a href="company.html" style="color: var(--primary-purple);">About Company</a>
+                    <a href="logbook.html">Logbook</a>
+                    <a href="charts.html">Progress Overview</a>
+                </div>
+            </div>
+
+            <div class="profile-section">
+                <div class="user-meta d-none d-md-block">
+                    <span class="fw-bold">Syanizzayu Iqhlas</span><br>
+                    <small class="text-muted">Intern Student</small>
+                </div>
+               <img src="img/mygambar.jpeg" class="profile-img" alt="Profile">
+                <button class="logout-btn" onclick="logoutSession()">Logout <i class="fas fa-sign-out-alt"></i></button>
+            </div>
+        </div>
+
+        <div class="container-fluid">
+            <div class="row justify-content-center">
+                <div class="col-lg-10 col-xl-8">
+                    <div class="card card-company">
+                        <div class="card-header-custom">
+                            <i class="fas fa-university"></i>
+                            <h4 class="font-weight-bold m-0" style="color: var(--dark-purple);">Organization Profile</h4>
+                            <p class="text-muted small mt-2">Official internship host information</p>
+                        </div>
+                        <div class="card-body p-0">
+                            <table class="table table-company">
+                                <tbody>
+                                    <tr>
+                                        <th><i class="fas fa-tag mr-2"></i> Company Name</th>
+                                        <td style="font-size:1.1rem; color: var(--primary-purple);">DRB-HICOM Berhad</td>
+                                    </tr>
+                                    <tr>
+                                        <th><i class="fas fa-map-marker-alt mr-2"></i> Address</th>
+                                        <td>Wisma DRB-HICOM 2, Level 1.2,<br>No. 2 Jalan Usahawan U1/8, Seksyen U1,<br>40150 Shah Alam, Selangor Darul Ehsan.</td>
+                                    </tr>
+                                    <tr>
+                                        <th><i class="fas fa-industry mr-2"></i> Industry</th>
+                                        <td>Automotive & Information Technology Services</td>
+                                    </tr>
+                                    <tr>
+                                        <th><i class="fas fa-user-tie mr-2"></i> Supervisor</th>
+                                        <td>Mr. Latif Bin Alias</td>
+                                    </tr>
+                                    <tr>
+                                        <th><i class="fas fa-briefcase mr-2"></i> Designation</th>
+                                        <td>Information Technology Manager</td>
+                                    </tr>
+                                    <tr>
+                                        <th><i class="fas fa-phone mr-2"></i> Contact</th>
+                                        <td>+6017-458 4777</td>
+                                    </tr>
+                                    <tr>
+                                        <th><i class="fas fa-envelope mr-2"></i> Official Email</th>
+                                        <td><a href="mailto:latif23@eon.com" style="color: var(--primary-purple); text-decoration: none;">latif23@eon.com</a></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <span>© 2025 Internship Portfolio | Syanizzayu Iqhlas Ahmad Sahfiee</span>
+        </footer>
+
+    </div>
+</div>
+
+<script>
+    function toggleSidebar() {
+        const sidebar = document.getElementById('sidebar');
+        const content = document.getElementById('content-wrapper');
+        if (window.innerWidth > 992) {
+            sidebar.classList.toggle('collapsed');
+            content.classList.toggle('full-width');
+        } else {
+            sidebar.classList.toggle('active');
+        }
+    }
+
+    function logoutSession() {
+        if(confirm("Adakah anda pasti untuk log keluar?")) {
+            window.location.href = "index.html"; // Pastikan ke login page anda
+        }
+    }
+</script>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
